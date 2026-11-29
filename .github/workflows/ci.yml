@@ -1,0 +1,23 @@
+name: CASEUP CI
+
+on:
+  push:
+    branches: [caseup-development]
+  pull_request:
+    branches: [caseup-development]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/caseup?schema=public
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm install
+      - run: npx prisma generate
+      - run: npm run typecheck
+      - run: npm run build
