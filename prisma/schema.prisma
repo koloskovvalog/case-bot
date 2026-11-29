@@ -68,6 +68,9 @@ model Item {
   createdAt    DateTime        @default(now())
   caseDrops    CaseDrop[]
   inventory    InventoryItem[]
+  openings     CaseOpening[]
+  upgradeInputs UpgradeAttempt[] @relation("UpgradeInput")
+  upgradeOutputs UpgradeAttempt[] @relation("UpgradeOutput")
 }
 
 model Case {
@@ -83,6 +86,7 @@ model Case {
   updatedAt   DateTime    @updatedAt
   drops       CaseDrop[]
   openings    CaseOpening[]
+  battles     Battle[]
 }
 
 model CaseDrop {
@@ -120,6 +124,7 @@ model CaseOpening {
   createdAt   DateTime @default(now())
   user        User     @relation(fields: [userId], references: [id], onDelete: Restrict)
   case        Case     @relation(fields: [caseId], references: [id], onDelete: Restrict)
+  item        Item     @relation(fields: [itemId], references: [id], onDelete: Restrict)
 
   @@index([userId, createdAt])
 }
@@ -165,4 +170,125 @@ model AdminAudit {
   createdAt  DateTime @default(now())
 
   @@index([adminId, createdAt])
+}
+
+
+enum BattleStatus {
+  WAITING
+  ACTIVE
+  FINISHED
+  CANCELLED
+}
+
+enum SupportStatus {
+  OPEN
+  IN_PROGRESS
+  CLOSED
+}
+
+model SteamSession {
+  id        String   @id @default(cuid())
+  steamId   String
+  tokenHash String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([steamId, expiresAt])
+}
+
+model PromoCode {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  bonusAmount BigInt   @default(0)
+  maxUses     Int?
+  uses        Int      @default(0)
+  active      Boolean  @default(true)
+  expiresAt   DateTime?
+  createdAt   DateTime @default(now())
+}
+
+model Referral {
+  id         String   @id @default(cuid())
+  referrerId String
+  referredId String   @unique
+  createdAt  DateTime @default(now())
+
+  @@index([referrerId, createdAt])
+}
+
+model Battle {
+  id          String        @id @default(cuid())
+  caseId      String
+  status      BattleStatus @default(WAITING)
+  rounds      Int           @default(1)
+  entryPrice  BigInt
+  winnerId    String?
+  createdAt   DateTime      @default(now())
+  finishedAt  DateTime?
+  case        Case          @relation(fields: [caseId], references: [id], onDelete: Restrict)
+  participants BattleParticipant[]
+
+  @@index([status, createdAt])
+}
+
+model BattleParticipant {
+  id        String   @id @default(cuid())
+  battleId  String
+  userId    String
+  seat      Int
+  totalWon  BigInt   @default(0)
+  joinedAt  DateTime @default(now())
+  battle    Battle   @relation(fields: [battleId], references: [id], onDelete: Cascade)
+
+  @@unique([battleId, userId])
+  @@unique([battleId, seat])
+  @@index([userId, joinedAt])
+}
+
+model UpgradeAttempt {
+  id             String   @id @default(cuid())
+  userId         String
+  inputItemId    String
+  outputItemId   String
+  chanceBps      Int
+  rollBps        Int
+  success        Boolean
+  createdAt      DateTime @default(now())
+  inputItem      Item     @relation("UpgradeInput", fields: [inputItemId], references: [id], onDelete: Restrict)
+  outputItem     Item     @relation("UpgradeOutput", fields: [outputItemId], references: [id], onDelete: Restrict)
+
+  @@index([userId, createdAt])
+}
+
+model Contract {
+  id          String   @id @default(cuid())
+  userId      String
+  inputValue  BigInt
+  outputItemId String?
+  completedAt DateTime @default(now())
+
+  @@index([userId, completedAt])
+}
+
+model SupportTicket {
+  id        String        @id @default(cuid())
+  userId    String
+  subject   String
+  status    SupportStatus @default(OPEN)
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  messages  SupportMessage[]
+
+  @@index([userId, status])
+}
+
+model SupportMessage {
+  id        String        @id @default(cuid())
+  ticketId  String
+  authorId  String
+  body      String
+  createdAt DateTime      @default(now())
+  ticket    SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  @@index([ticketId, createdAt])
 }
