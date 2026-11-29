@@ -34,8 +34,10 @@ export function selectWeightedOutcome<T>(
     return sum + BigInt(outcome.weight);
   }, 0n);
 
+  if (totalWeight > UINT256_RANGE) throw new Error("Total weight exceeds the supported range");
+
   const key = Buffer.from(serverSeed, "utf8");
-  const message = (counter: number) => `${clientSeed}:${nonce}:${counter}`;
+  const message = (counter: number) => JSON.stringify([clientSeed, nonce, counter]);
   const acceptanceLimit = (UINT256_RANGE / totalWeight) * totalWeight;
 
   let counter = 0;
