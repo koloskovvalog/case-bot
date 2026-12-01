@@ -46,7 +46,7 @@ export default function Home() {
       <div className="topbar-inner">
         <Brand />
         <nav className="main-nav">
-          <a className="nav-active" href="#cases">КЕЙСЫ</a><a href="#battles">БАТТЛЫ</a><a href="#upgrade">АПГРЕЙД</a><a href="#contracts">КОНТРАКТЫ</a>
+          <a className="nav-active" href="#cases">КЕЙСЫ</a><a href="#battles">БАТТЛЫ</a><a href="#upgrade">АПГРЕЙД</a><a href="/assembly">СБОРКА</a><a href="#contracts">КОНТРАКТЫ</a>
         </nav>
         <div className="header-actions"><button className="icon-btn" aria-label="Уведомления">♧</button><button className="balance"><span className="coin">₽</span>{balance}<b>+</b></button><button className="profile"><span className="avatar">C</span><span className="profile-label">ПРОФИЛЬ</span><span className="chevron">⌄</span></button></div>
       </div>
